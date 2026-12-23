@@ -6,6 +6,17 @@ pipeline {
     }
 
     stages {
+        stage('Install') {
+      steps {
+        sh 'node -v && npm -v'
+        sh 'npm ci'              // clean install from package-lock.json
+      }
+    }
+    stage('Unit Tests') {
+      steps {
+        sh 'npx vitest run --reporter=verbose'
+      }
+    }
         stage('build') {
             agent {
                 docker {
