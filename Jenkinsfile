@@ -1,29 +1,20 @@
 pipeline {
     agent any
-    
+
     options {
         ansiColor('xterm')
     }
 
     stages {
-        stage('Install') {
-      steps {
-        sh 'node -v && npm -v'
-        sh 'npm ci'              // clean install from package-lock.json
-      }
-    }
-    stage('Unit Tests') {
-      steps {
-        sh 'npx vitest run --reporter=verbose'
-      }
-    }
         stage('build') {
             agent {
                 docker {
                     image 'node:22-alpine'
+                    reuseNode true
                 }
             }
             steps {
+                sh 'node -v && npm -v'
                 sh 'npm ci'
                 sh 'npm run build'
             }
@@ -39,8 +30,8 @@ pipeline {
                         }
                     }
                     steps {
-                        // Unit tests with Vitest
-                        sh 'npx vitest run --reporter=verbose'
+                        // --no-install: fail clearly instead of downloading another vitest
+                        sh 'npx --no-install vitest run --reporter=verbose'
                     }
                 }
             }
@@ -50,10 +41,10 @@ pipeline {
             agent {
                 docker {
                     image 'alpine'
+                    reuseNode true
                 }
             }
             steps {
-                // Mock deployment which does nothing
                 echo 'Mock deployment was successful!'
             }
         }
