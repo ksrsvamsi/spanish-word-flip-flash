@@ -73,6 +73,21 @@ pipeline {
                     steps {
                         sh 'npx playwright test'
                     }
+                    post {
+                        always {
+                            publishHTML([
+            allowMissing: false,            // fail the step if the report folder is missing
+            alwaysLinkToLastBuild: true,    // job page always links to the latest report
+            keepAll: true,                  // keep a report for every build, not just the last
+            reportDir: 'reports-e2e/html',  // folder Playwright writes the HTML report to
+            reportFiles: 'index.html',      // the main page of the report
+            reportName: 'Playwright E2E Report',  // link name shown in Jenkins
+            reportTitles: '',
+            useWrapperFileDirectly: true
+        ])
+        junit stdioRetention: 'ALL', testResults: 'reports-e2e/junit.xml'
+                        }
+                    }
         }
     }
 }
